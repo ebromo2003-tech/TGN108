@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3e9">
+  <meta name="description" content="مذكرة تقن 108 التفاعلية للبرمجة بلغة بايثون. دروس المقرر، أمثلة مشروحة، وامتحانا نهاية الفصل والدور الثاني.">
+  <title>تقن 108 | البرمجة بلغة البايثون</title>
+  <link rel="icon" href="brand/symbol.webp" type="image/webp">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="course.js"></script>
+  <script defer src="exams.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="visuals.js"></script>
+  <script defer src="learning.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+  <div class="edition"><span>مقرر تقن 108 / البرمجة بلغة البايثون</span><span>مذكرة تقن · إعداد إبراهيم علي</span></div>
+  <header class="topbar">
+    <a href="#home" class="brand"><img src="brand/symbol.webp" alt="" width="39" height="46"><span>تقن <bdi>108</bdi></span></a>
+    <nav id="navigation" aria-label="التنقل الرئيسي">
+      <a href="#home">الرئيسية</a><a href="#catalog">الفهرس</a><a href="#lessons">الشروح</a><a href="#exams">أوراق الأسئلة</a><a href="#practice">اختبر نفسك</a><a href="#results">النتائج</a>
+    </nav>
+    <div class="top-actions">
+      <a class="button button-yellow" id="resume" href="#lesson/syntax">ابدأ التعلّم <span class="button-arrow" aria-hidden="true">←</span></a>
+      <button class="menu-toggle" type="button" aria-label="القائمة الرئيسية" aria-controls="navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><div class="section panel"><h1>تقن 108</h1><p>فعّل JavaScript لاستخدام الدروس والاختبارات التفاعلية.</p><a href="TGN%20108.pdf">افتح المذكرة بصيغة PDF</a></div></noscript>
+  </main>
+  <footer class="footer">
+    <a class="brand" href="#home"><img src="brand/symbol.webp" alt="" width="32" height="37"><span>تقن <bdi>108</bdi></span></a>
+    <span>إعداد: إبراهيم علي · مملكة البحرين</span>
+    <div class="social-links"><a href="https://www.instagram.com/tgn_bh/" target="_blank" rel="noopener"><img src="brand/instagram.png" width="21" height="21" alt="">Instagram ↗</a><a href="https://wa.me/97333928495" target="_blank" rel="noopener"><img src="brand/whatsapp.svg" width="21" height="21" alt="">WhatsApp ↗</a></div>
+    <span id="storage-message" role="status">تقدّمك محفوظ على هذا الجهاز.</span>
+    <a href="#sources">المصادر</a>
+    <button type="button" id="reset" class="text-button">إعادة ضبط التقدّم</button>
+  </footer>
+  <div id="notice" hidden><span aria-hidden="true">✓</span><p role="status" aria-live="polite"></p><button type="button" aria-label="إغلاق الإشعار">×</button></div>
+  <dialog id="confirm-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <form method="dialog" class="dialog-content">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+      <div class="actions">
+        <button type="submit" class="button button-yellow" value="confirm" id="dialog-confirm"></button>
+        <button type="submit" class="button button-soft" value="cancel" autofocus>رجوع</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
