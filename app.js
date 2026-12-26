@@ -3,13 +3,18 @@ const nav = document.getElementById('navigation');
 const menu = document.querySelector('.menu-toggle');
 const dialog = document.getElementById('confirm-dialog');
 const storageMessage = document.getElementById('storage-message');
+function storageStatus(warning = '') {
+  storageMessage.parentElement.classList.toggle('storage-warning', Boolean(warning));
+  const message = warning || 'تقدّمك محفوظ على هذا الجهاز.';
+  if (storageMessage.textContent !== message) storageMessage.textContent = message;
+}
 let progress = newProgress();
 try {
   progress = cleanProgress(JSON.parse(localStorage.getItem(storageKey)));
 } catch (error) {
-  storageMessage.textContent = error instanceof SyntaxError
+  storageStatus(error instanceof SyntaxError
     ? 'تعذّرت قراءة التقدّم السابق. يمكنك البدء من جديد.'
-    : 'التخزين غير متاح. يبقى تقدّمك محفوظًا أثناء فتح الصفحة.';
+    : 'التخزين غير متاح. يبقى تقدّمك محفوظًا أثناء فتح الصفحة.');
 }
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -34,9 +39,9 @@ const output = text => /[\u0600-\u06ff]/.test(text)
 const save = () => {
   try {
     localStorage.setItem(storageKey, JSON.stringify(progress));
-    storageMessage.textContent = 'تقدّمك محفوظ على هذا الجهاز.';
+    storageStatus();
   } catch {
-    storageMessage.textContent = 'التخزين غير متاح. يبقى تقدّمك محفوظًا أثناء فتح الصفحة.';
+    storageStatus('التخزين غير متاح. يبقى تقدّمك محفوظًا أثناء فتح الصفحة.');
   }
 };
 const firstPending = () => coreLessons.find(item => !progress.completed.includes(item.id));
@@ -142,6 +147,8 @@ function scheduleInvites() {
 }
 
 function home() {
+  const questions = examIndex.get(practice.id);
+  const draft = progress.drafts.practice;
   return `<section class="hero" aria-labelledby="hero-title">
     <div class="hero-inner">
       <div class="hero-copy">
@@ -170,9 +177,23 @@ function home() {
     <div><p class="eyebrow">02 / الامتحانات السابقة</p><h2 id="exam-heading">جرّب تحلّها<br>قبل ما تشوف الحل.</h2><p>ورقتان من العام الدراسي 2025/2026 مع شرح طريقة الحل بعد التسليم.</p>${link('#exams','افتح أوراق الأسئلة','yellow')}</div>
     <div class="banner-metric"><bdi>48</bdi><span>جزءًا من ورقتَي الامتحان</span></div>
   </div></section>
-  <section class="section quick-grid">
-    <article class="panel"><h2>اختبر فهمك</h2><p>${flatten(practice).length} سؤالًا تدريبيًا تغطّي وحدات المقرر.</p>${link('#practice','ابدأ الاختبار','yellow')}</article>
-    <article class="panel"><h2>مذكرة تقن 108</h2><p>اختر نسخة الطباعة المناسبة لك.</p><div class="actions">${link(bookURL,'مع الحلول','outline','↗')}${link(workbookURL,'بدون حلول','outline','↗')}</div></article>
+  <section class="practice-strip" aria-labelledby="practice-heading">
+    <div class="section quick-grid">
+      <div class="quick-practice">
+        <p class="eyebrow">اختبار تجريبي</p>
+        <h2 id="practice-heading">اختبر فهمك</h2>
+        <p><bdi>${questions.length}</bdi> سؤالًا · <bdi>${totalMarks(questions)}</bdi> درجة</p>
+        ${link(draft ? questionLink(practice.id,draft.position) : '#practice',draft ? 'أكمل الاختبار' : 'ابدأ الاختبار','yellow')}
+      </div>
+      <figure class="book-reference">
+        <div class="book-thumb"><img src="brand/book-cover.webp" width="222" height="315" loading="lazy" alt="غلاف مذكرة تقن 108"></div>
+        <figcaption>
+          <strong>المذكرة الأصلية</strong>
+          <a class="button button-soft" href="${bookURL}" target="_blank" rel="noopener" aria-label="افتح المرجع مع الحلول في تبويب جديد">افتح المرجع <span aria-hidden="true">↗</span></a>
+          <a class="workbook-link" href="${workbookURL}" target="_blank" rel="noopener" aria-label="نسخة التدريب بدون حلول في تبويب جديد">نسخة التدريب <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+    </div>
   </section>`;
 }
 
