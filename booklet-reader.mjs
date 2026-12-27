@@ -5,6 +5,17 @@ let activeReader = null;
 const paths = { close: "m6 6 12 12M6 18 18 6", next: "M20 12H4m6-6-6 6 6 6", previous: "M4 12h16m-6-6 6 6-6 6", plus: "M5 12h14M12 5v14", minus: "M5 12h14", fit: "M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4", download: "M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4", retry: "M4 4v6h6M4 10a8 8 0 1 1 1 8" };
 const icon = (kind) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + paths[kind] + '"/></svg>';
 const tool = (kind, label, extra = "") => '<button type="button" class="br-tool" data-reader="' + kind + '" aria-label="' + label + '" title="' + label + '" ' + extra + ">" + icon(kind) + "</button>";
+// A small, blank PDF lets students correct a typo without downloading the full edition.
+// The full document still requires its own successful password check.
+export async function checkCode(data,password,signal) {
+  signal.throwIfAborted();
+  const task = pdfjs.getDocument({data,password,isEvalSupported:false});
+  try {
+    await task.promise;
+  } finally {
+    await task.destroy().catch(()=>{});
+  }
+}
 export async function prepareBooklet({ data, password, sha256, edition, signal }) {
   const bytes = new Uint8Array(data), digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
   if (digest !== sha256) throw Error("Booklet source does not match uploaded file");

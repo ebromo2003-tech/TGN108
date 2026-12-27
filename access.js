@@ -19,7 +19,7 @@
     booklet: ['المذكرة الأصلية', 'مذكرة تقن 108 مع الحلول', 'brand/book-cover.webp'],
     practice: ['مذكرة التدريب', 'نسخة التدريب بدون حلول', 'brand/practice-cover.webp']
   };
-  let edition, request, session, reader, expiry, cached, attempts = 0;
+  let edition, request, session, reader, expiry, attempts = 0;
 
   for (const node of dialog.querySelectorAll('.px-dialog-icon,.ba-lock')) node.innerHTML = icon('lock');
   for (const node of dialog.querySelectorAll('.button-arrow')) node.innerHTML = icon('arrow');
@@ -52,7 +52,7 @@
     request = null;
     clearTimeout(expiry);
     session?.destroy().catch(()=>{});
-    session = cached = null;
+    session = null;
     input.value = '';
     input.removeAttribute('aria-invalid');
     mask(false);
@@ -95,17 +95,33 @@
     feedback.scrollIntoView({block:'nearest'});
   }
 
-  async function loadEdition(id,signal) {
-    if (cached) return cached;
-    const options = {signal,credentials:'omit',referrerPolicy:'no-referrer'};
-    const manifest = await fetch('protected/editions.json',{...options,cache:'no-cache'});
-    if (!manifest.ok) throw Error('manifest');
-    const {sha256} = (await manifest.json())[id];
-    const file = await fetch('protected/'+id+'.pdf?v='+sha256.slice(0,12),options);
-    if (!file.ok) throw Error('download');
-    const data = await file.arrayBuffer();
-    signal.throwIfAborted();
-    return cached = {edition:id,sha256,data};
+  async function getFile(name,signal,cache='default') {
+    const response = await fetch('protected/'+name,{signal,cache,credentials:'omit',referrerPolicy:'no-referrer'});
+    if (!response.ok) throw Error('download');
+    return response;
+  }
+
+  async function loadEdition(id,sha256,signal) {
+    const file = await getFile(id+'.pdf?v='+sha256.slice(0,12),signal);
+    const length = Number(file.headers.get('content-length'));
+    if (!file.body || !length || file.headers.get('content-encoding') || length > 64000000) {
+      return {edition:id,sha256,data:await file.arrayBuffer()};
+    }
+    const stream = file.body.getReader(), bytes = new Uint8Array(length);
+    let loaded=0,reported=0;
+    while (true) {
+      const {done,value} = await stream.read();
+      if (done) break;
+      signal.throwIfAborted();
+      bytes.set(value,loaded);
+      loaded+=value.length;
+      const percent = Math.floor(loaded*100/length);
+      if(percent>=reported+5 && percent<100 && request?.signal===signal){
+        reported=percent;
+        feedback.querySelector('span').textContent='جارٍ تحميل المذكرة… '+percent+'٪';
+      }
+    }
+    return {edition:id,sha256,data:bytes.buffer};
   }
 
   async function loadReader() {
@@ -124,13 +140,20 @@
     input.removeAttribute('aria-invalid');
     busy(true);
     mask(false);
-    message('busy','جارٍ التحقّق من الرمز وتجهيز المذكرة…');
+    message('busy','جارٍ التحقّق من الرمز…');
     const operation = request = new AbortController();
     const {signal} = operation;
     const timeout = setTimeout(()=>operation.abort(),90000);
     try {
-      const [file,library] = await Promise.all([loadEdition(edition,signal),loadReader()]);
+      const [manifest,library] = await Promise.all([getFile('editions.json',signal,'no-cache'),loadReader()]);
+      const {sha256} = (await manifest.json())[edition];
+      const probe = await getFile('check.pdf?v='+sha256.slice(0,12),signal);
+      await library.checkCode(await probe.arrayBuffer(),input.value.trim(),signal);
       signal.throwIfAborted();
+      message('busy','جارٍ تحميل المذكرة…');
+      const file = await loadEdition(edition,sha256,signal);
+      signal.throwIfAborted();
+      message('busy','جارٍ تجهيز الصفحات…');
       const prepared = await library.prepareBooklet({...file,password:input.value.trim(),signal});
       if (!dialog.open || request !== operation || signal.aborted) {
         await prepared.destroy();
@@ -138,7 +161,6 @@
         return;
       }
       session = prepared;
-      cached = null;
       input.value = '';
       busy(false);
       form.hidden = true;
@@ -155,7 +177,6 @@
         error('رمز الوصول غير صحيح. راجع الأحرف والشرطات ثم حاول مجددًا.',true);
       } else {
         operation.abort();
-        cached = null;
         error('تعذّر تحميل المذكرة. تحقّق من الاتصال وأعد المحاولة، أو افتح الملف المحمي مباشرة.');
         fallback.hidden = false;
       }
