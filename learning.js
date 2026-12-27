@@ -207,7 +207,9 @@ function mountLessonPreviews() {
   preview.addEventListener('pointerleave',close,opts);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();},opts);
   document.addEventListener('pointerdown',close,opts);
-  window.addEventListener('scroll',close,opts);
+  window.addEventListener('scroll',()=>{
+    if(!preview.hidden || !trigger?.matches(':hover,:focus-visible')) close();
+  },opts);
   window.addEventListener('resize',close,opts);
   return ()=>{close();events.abort();preview.remove();};
 }

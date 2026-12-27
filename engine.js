@@ -5,10 +5,17 @@ const priorPractice = examIndex.get('practice').map(item => {
   const old = previousPracticeItems[item.number];
   return old ? {...old, id:item.id, number:item.number, group:item.group} : item;
 });
-const questionsFor = (paper, record) => paper === 'practice' && record && record.version !== 2
-  ? priorPractice : examIndex.get(paper);
+const focusedPaper = {id:'focus',name:'تدريب مركّز'};
+const paperById = id => id === 'focus' ? focusedPaper : assessments.find(item => item.id === id);
+function questionsFor(paper, record) {
+  if (paper === 'focus') {
+    const ids = new Set(Array.isArray(record?.questionIds) ? record.questionIds : []);
+    return examIndex.get('practice').filter(item => ids.has(item.id));
+  }
+  return paper === 'practice' && record && record.version !== 2 ? priorPractice : examIndex.get(paper);
+}
 const lessonIndex = new Map(lessons.map(item => [item.id, item]));
-const newProgress = () => ({completed: [], last: '', drafts: {}, history: [], dismissed: []});
+const newProgress = () => ({completed: [], visited: [], last: '', drafts: {}, history: [], dismissed: [], badges: []});
 const validRecord = value => value && typeof value === 'object' && !Array.isArray(value);
 const roundMarks = number => Math.round(number * 100) / 100;
 
@@ -64,13 +71,17 @@ function cleanProgress(value) {
   if (!validRecord(value)) return progress;
   if (Array.isArray(value.completed)) progress.completed = [...new Set(value.completed.filter(id => lessonIndex.has(id)))];
   if (lessonIndex.has(value.last)) progress.last = value.last;
+  progress.visited = [...new Set([...(Array.isArray(value.visited) ? value.visited : []),progress.last,...progress.completed].filter(id => lessonIndex.has(id)))];
+  if (Array.isArray(value.badges)) progress.badges = [...new Set(value.badges.filter(n=>Number.isInteger(n)&&n>=0&&n<7))];
   if (Array.isArray(value.dismissed)) progress.dismissed = ['community','lessons'].filter(key => value.dismissed.includes(key));
   if (validRecord(value.drafts)) {
-    for (const paper of examIndex.keys()) {
+    for (const paper of [...examIndex.keys(),'focus']) {
       const draft = value.drafts[paper];
       if (!validRecord(draft)) continue;
       const questions = questionsFor(paper, draft);
+      if (!questions.length) continue;
       progress.drafts[paper] = {
+        ...(paper==='focus'?{questionIds:questions.map(item=>item.id)}:{}),
         version: draft.version === 2 ? 2 : 1,
         answers: cleanAnswers(questions, draft.answers),
         flags: Array.isArray(draft.flags) ? [...new Set(draft.flags.filter(id => questions.some(item => item.id === id)))] : [],
@@ -81,11 +92,14 @@ function cleanProgress(value) {
   if (Array.isArray(value.history)) {
     const ids = new Set();
     for (const attempt of value.history.slice(0, 60)) {
-      if (!validRecord(attempt) || !examIndex.has(attempt.paper) || typeof attempt.id !== 'string' ||
+      if (!validRecord(attempt) || !paperById(attempt.paper) || typeof attempt.id !== 'string' ||
           !/^[a-z0-9-]{1,64}$/.test(attempt.id) || ids.has(attempt.id) || !Number.isFinite(Date.parse(attempt.date))) continue;
+      const questions = questionsFor(attempt.paper,attempt);
+      if(!questions.length) continue;
       ids.add(attempt.id);
       progress.history.push({id: attempt.id, date: attempt.date, paper: attempt.paper, version:attempt.version === 2 ? 2 : 1,
-        answers: cleanAnswers(questionsFor(attempt.paper, attempt), attempt.answers)});
+        ...(attempt.paper==='focus'?{questionIds:questions.map(item=>item.id)}:{}),
+        answers: cleanAnswers(questions, attempt.answers)});
     }
   }
   return progress;
@@ -105,4 +119,29 @@ function summarize(questions, answers) {
   const max = totalMarks(questions);
   const points = items.reduce((sum, item) => sum + item.points, 0);
   return {items, points: roundMarks(points), max, percent: Math.round(points * 100 / max), topics};
+}
+
+// Keep a separate draft for targeted practice. It never replaces a full paper.
+function practiceForTopics(ids) {
+  const topics = new Set(ids);
+  return examIndex.get('practice').filter(q => topics.has(q.lessonId)).map(q => q.id);
+}
+function earnedBadges(state) {
+  const earned = new Set(state.badges);
+  const completed = new Set(state.completed);
+  if (completed.size) earned.add(0);
+  if (units.some(([unit])=>coreLessons.filter(l=>l.unit===unit).every(l=>completed.has(l.id)))) earned.add(1);
+  if (coreLessons.every(l=>completed.has(l.id))) earned.add(2);
+  const later = new Map();
+  for (const record of state.history) {
+    if (record.paper==='focus') continue;
+    const questions=questionsFor(record.paper,record);
+    const result=summarize(questions,record.answers);
+    if (record.paper==='practice') earned.add(4);
+    else if (questions.every(q=>responded(q,record.answers[q.id]))) earned.add(3);
+    if (result.points >= result.max*.8) earned.add(5);
+    if (later.get(record.paper)>result.points) earned.add(6);
+    later.set(record.paper,result.points);
+  }
+  return [...earned];
 }
