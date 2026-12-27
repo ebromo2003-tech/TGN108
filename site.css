@@ -173,7 +173,7 @@ progress::-webkit-progress-value{background:#267761;border-radius:10px}
 .book-reference strong{font-size:17px;color:#24475c;margin-bottom:4px}
 .book-reference .button,.social-links a{background:#f2ece0;border:1px solid #e6dcc9;color:#152e46;min-height:48px;padding:10px 16px}
 .book-reference .button{font-size:14px;gap:5px}
-.workbook-link{display:flex;align-items:center;gap:5px;min-height:40px;padding-inline:8px;color:#315867;text-decoration:none}
+.workbook-link{display:flex;align-items:center;gap:5px;min-height:44px;padding-inline:8px;color:#315867;text-decoration:none;border:0;background:transparent}
 .panel{padding:clamp(16px,2.5vw,29px)}
 .panel > p{margin-block-end:12px}
 .subpage{padding-block:36px 60px;min-height:62vh}
@@ -362,9 +362,9 @@ dialog::backdrop{background:#14283bb0}
 .button-yellow:active,.button-yellow:active::before{background:#ffedbf;border-color:#eac568}
 @media(prefers-reduced-motion:no-preference){
   .social-links a,.footer .text-button{transition:background-color .18s,border-color .18s,color .18s}
-  .social-links a::after,.book-reference a span{transition:transform .2s}
+  .social-links a::after,.book-reference button svg{transition:transform .2s}
   @media(hover:hover) and (pointer:fine){
-    .social-links a:hover::after,.book-reference a:hover span{transform:translate(2px,-2px)}
+    .social-links a:hover::after,.book-reference button:hover svg{transform:translate(2px,-2px)}
   }
   .button-yellow::before{transition:width 240ms cubic-bezier(.2,0,0,1)}
   .button-yellow{transition:background-color .24s,border-color .24s}

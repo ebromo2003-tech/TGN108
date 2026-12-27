@@ -22,8 +22,7 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 }[char]));
 const rich = value => formatLessonText(value, escapeHTML);
 const digits = value => escapeHTML(value).padStart(2, '0');
-const bookURL = 'TGN%20108.pdf';
-const workbookURL = 'TGN%20108%20-%20Practice.pdf';
+const bookLock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>';
 const communityURL = 'https://chat.whatsapp.com/J7XzjPqa9M46z1OTnnagK7';
 const lessonLink = id => '#lesson/' + id;
 const questionLink = (id, position) => '#paper/' + id + '/' + position;
@@ -80,7 +79,7 @@ function scheduleInvites() {
   const events = new AbortController();
   const options = {signal:events.signal};
   const show = setTimeout(() => {
-    if (document.hidden || dialog.open || nav.hasAttribute('data-open') || window.scrollY > 60) return clearInvites();
+    if (document.hidden || document.querySelector('dialog[open]') || nav.hasAttribute('data-open') || window.scrollY > 60) return clearInvites();
     invitesShown = true;
     stack.hidden = false;
   }, 350);
@@ -145,8 +144,8 @@ function home() {
         <div class="book-thumb"><img src="brand/book-cover.webp" width="222" height="315" loading="lazy" alt="غلاف مذكرة تقن 108"></div>
         <figcaption>
           <strong>المذكرة الأصلية</strong>
-          <a class="button button-soft" href="${bookURL}" target="_blank" rel="noopener" aria-label="افتح المرجع مع الحلول في تبويب جديد">افتح المرجع <span aria-hidden="true">↗</span></a>
-          <a class="workbook-link" href="${workbookURL}" target="_blank" rel="noopener" aria-label="نسخة التدريب بدون حلول في تبويب جديد">نسخة التدريب <span aria-hidden="true">↗</span></a>
+          <button type="button" class="button button-soft" data-edition="booklet" aria-haspopup="dialog" aria-label="افتح المرجع مع الحلول برمز الوصول">افتح المرجع ${bookLock}</button>
+          <button type="button" class="workbook-link" data-edition="practice" aria-haspopup="dialog" aria-label="نسخة التدريب بدون حلول برمز الوصول">نسخة التدريب ${bookLock}</button>
         </figcaption>
       </figure>
     </div>
@@ -361,7 +360,8 @@ function sourcesPage() {
   return `<article class="section subpage">${sectionHead('تقن 108','المصادر.', 'تستند الشروح إلى ملفات الكتاب الإلكتروني لتقن 108. التمارين التدريبية من إعداد المذكرة.')}
     <section class="panel related"><h2>الكتاب الإلكتروني وملحقاته</h2><ol>${sourceFiles.map(file => `<li><a href="Subject%20matiral/${encodeURIComponent(file)}"><bdi>${escapeHTML(file)}</bdi></a></li>`).join('')}</ol></section>
     <section class="panel related"><h2>أوراق الامتحانات ونماذجها</h2><ul>${papers.map(paper => `<li><a href="${cleanPath(paper.questionFile)}">${paper.name}</a> · <a href="${cleanPath(paper.keyFile)}">نموذج الإجابة</a></li>`).join('')}</ul></section>
-    <section class="panel related"><h2>مرجع التصميم</h2><p><a href="https://ebromo2003-tech.github.io/TGN107/">موقع تقن 107</a></p>${link(bookURL,'مذكرة تقن 108 PDF','outline','↗')}</section>
+    <section class="panel related"><h2>مذكرة تقن 108</h2><div class="actions"><button type="button" class="button button-outline" data-edition="booklet" aria-haspopup="dialog">المذكرة مع الحلول ${bookLock}</button><button type="button" class="button button-outline" data-edition="practice" aria-haspopup="dialog">نسخة التدريب ${bookLock}</button></div></section>
+    <section class="panel related"><h2>مرجع التصميم</h2><p><a href="https://ebromo2003-tech.github.io/TGN107/">موقع تقن 107</a></p></section>
   </article>`;
 }
 
@@ -521,6 +521,7 @@ menu.addEventListener('click', () => {
   menu.setAttribute('aria-expanded', String(open));
 });
 document.addEventListener('keydown', event => {
+  if(document.querySelector('#booklet-access[open],#booklet-reader[open]')) return;
   if(event.key==='Escape'&&!dialog.open){
     if(route==='lessons'&&!nav.hasAttribute('data-open')&&!document.fullscreenElement&&document.getElementById('lesson-preview')?.hidden) location.hash=returnFromVideo;
     hideNotice();
@@ -534,6 +535,7 @@ document.getElementById('reset').addEventListener('click', () => confirmAction('
   stopLearning=()=>{};
   progress = newProgress();
   try{localStorage.removeItem(videoLibrary.key);}catch{}
+  try{for (const edition of ['booklet','practice']) localStorage.removeItem(`tgn108.${edition}.reading.v1`);}catch{}
   save();
   location.hash === '#home' ? render(true) : location.hash = '#home';
 }));
