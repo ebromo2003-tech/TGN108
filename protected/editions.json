@@ -1,10 +1,10 @@
 {
   "booklet": {
-    "edition": "d65363ba6da7958d53ae567211d8e4c04399b5ac6b68ddc3f4d81cfe37bd5534",
-    "sha256": "c15a0da28e1566a237e85c6f978f8be3af9ad60cdae7242ebc567f56feed3e57"
+    "edition": "af9357d6c3bf9c3b63413ba56497afc4e03d6e2f10241356c55469a188d35e3a",
+    "sha256": "0c5b71bbb36d8153d43f200db2d8bde3448bb26c8c158e64edb27dfdc8571be6"
   },
   "practice": {
-    "edition": "1787d6dac075cbb2d8706d7edca91323485e7646f2fdcf9340ff707aa5502b9b",
-    "sha256": "ba886892ea3b9d2b4599fed15691f1e047df8fc19b9e19a3e13fb57d00e3ec86"
+    "edition": "9e4dc44af5ab0048f9f2f8fadbafb56082941f99e2a490764d64dc421e2501f7",
+    "sha256": "98f0b0e1c3a6354167ebcb35737d55fc15f26b42a43cbdd381c80f39cf372c0c"
   }
 }

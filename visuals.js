@@ -4,7 +4,7 @@ function formatLessonText(value, escape) {
   return String(value ?? '').split(/`([^`]+)`/g).map((piece, i) => {
     const text = escape(piece);
     return i%2 ? `<bdi dir="ltr"><code>${text}</code></bdi>`
-      : text.replace(/%[a-zA-Z]\b|\b(?:elif|else):|(?:\b[A-Za-z_]\w* )?(?:&gt;|&lt;|=)=? \d+(?:\.\d+)?/g, '<bdi dir="ltr">$&</bdi>');
+      : text.replace(/\b[A-Za-z_]\w*(?:\.\w+)*\([\w., ]*\)|%[a-zA-Z]\b|\b(?:elif|else):|(?:\b[A-Za-z_]\w* )?(?:&gt;|&lt;|=)=? \d+(?:\.\d+)?/g, '<bdi dir="ltr">$&</bdi>');
   }).join('');
 }
 function pythonMarkup(code) {

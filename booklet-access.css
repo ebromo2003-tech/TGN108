@@ -39,6 +39,8 @@ html:has(#booklet-access[open],#booklet-reader[open]){overflow:hidden}
 #booklet-access .ba-reveal:focus-visible{outline:2px solid #2c7897;outline-offset:-2px}
 .ba-reveal svg{width:22px;height:22px;fill:none;stroke:currentColor}
 #booklet-access .ba-hint{margin:10px 0 0;color:#5a7180;font-size:13px;line-height:1.8}
+#booklet-access .ba-hint a{color:#195979;font-weight:600;text-underline-offset:4px;white-space:nowrap;padding-block:5px}
+#booklet-access .ba-hint a:hover{color:#206049}
 #booklet-access .ba-feedback{display:flex;align-items:flex-start;gap:10px;min-height:66px;margin:14px 0 20px;padding:11px 12px;border:1px solid transparent;border-radius:11px;font-size:13px;line-height:1.8;color:#5a7180}
 #booklet-access .ba-feedback[data-state=idle]{padding-inline:0}
 #booklet-access .ba-feedback[data-state=error]{border-color:#e4b2be;background:#fff4f6;color:#96394d}
